@@ -40,4 +40,19 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class)
             ->withTimestamps();
     }
+
+    // Verificar permisos únicamente mediante roles activos
+    public function hasPermission(string $nombre): bool
+    {
+        if (!$this->activo) {
+            return false;
+        }
+
+        return $this->roles()
+            ->where('roles.activo', true)
+            ->whereHas('permissions', function ($query) use ($nombre) {
+                $query->where('nombre', $nombre);
+            })
+            ->exists();
+    }
 }
